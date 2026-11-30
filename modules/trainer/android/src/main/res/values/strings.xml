@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="trainer_channel">Trainer connection</string>
+  <string name="trainer_fallback_name">Trainer</string>
+  <string name="trainer_searching">Searching…</string>
+  <string name="trainer_connecting">Connecting…</string>
+  <string name="trainer_connected">Connected</string>
+  <string name="trainer_idle">Not connected</string>
+  <string name="trainer_problem_permission">Allow Nearby devices in the app to connect.</string>
+  <string name="trainer_problem_bluetooth_off">Turn on Bluetooth to connect.</string>
+  <string name="trainer_problem_not_found">No trainer found. Is it switched on?</string>
+  <string name="trainer_problem_lost">Connection lost.</string>
+  <string name="trainer_problem_unsupported">This trainer isn’t supported.</string>
+  <string name="trainer_connect">Connect</string>
+  <string name="trainer_open_app">Open the app</string>
+  <string name="trainer_mode_standard">Standard</string>
+  <string name="trainer_mode_eccentric">Eccentric</string>
+  <string name="trainer_mode_chain">Chain</string>
+  <string name="trainer_mode_speed">Speed</string>
+  <string name="trainer_unit_kg">kg</string>
+  <string name="trainer_unit_lb">lb</string>
+  <string name="trainer_start">Start</string>
+  <string name="trainer_stop">Stop</string>
+  <string name="trainer_decrease">Lower the weight</string>
+  <string name="trainer_increase">Raise the weight</string>
+  <string name="trainer_collapse">Minimise</string>
+  <string name="trainer_close">Close the controls</string>
+  <string name="trainer_expand">Show the controls</string>
+  <string name="trainer_fault_heat">The trainer is overheating. Let it cool down.</string>
+  <string name="trainer_fault_rope">Check the rope.</string>
+  <string name="trainer_fault_restart">Trainer error %1$d. Restart the trainer.</string>
+  <string name="trainer_notification_connected">%1$s, %2$s</string>
+  <string name="trainer_each">%1$s each</string>
+  <string name="trainer_total">%1$s total</string>
+  <string name="trainer_notification_show">Show controls</string>
+  <string name="trainer_notification_stop">Disconnect</string>
+  <string name="trainer_tile">Controls</string>
+  <string name="trainer_switch_to_each">Set the weight of each cable</string>
+  <string name="trainer_switch_to_total">Set the total weight</string>
+</resources>

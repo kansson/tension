@@ -1,0 +1,652 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-11-30 18:43+0100\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: sv\n"
+
+#. Spoken for the large rep count of the set under way
+#. placeholder {0}: workout.reps
+#: src/screens/trainer.tsx
+msgid "{0, plural, one {# rep in this set} other {# reps in this set}}"
+msgstr "{0, plural, one {# rep i det här setet} other {# reps i det här setet}}"
+
+#. Spoken for the left handle’s meter: its reps in the set
+#. placeholder {0}: workout.left.reps
+#: src/screens/trainer.tsx
+msgid "{0, plural, one {Left handle, # rep} other {Left handle, # reps}}"
+msgstr "{0, plural, one {Vänster handtag, # rep} other {Vänster handtag, # reps}}"
+
+#. Spoken for the right handle’s meter: its reps in the set
+#. placeholder {0}: workout.right.reps
+#: src/screens/trainer.tsx
+msgid "{0, plural, one {Right handle, # rep} other {Right handle, # reps}}"
+msgstr "{0, plural, one {Höger handtag, # rep} other {Höger handtag, # reps}}"
+
+#. A finished set in the list of earlier sets: its number and how many reps it had
+#. placeholder {0}: set.reps
+#: src/screens/earlier-sets.tsx
+msgid "{0, plural, one {Set {number}: # rep} other {Set {number}: # reps}}"
+msgstr "{0, plural, one {Set {number}: # rep} other {Set {number}: # reps}}"
+
+#. Update download progress: the share done, and the version name
+#. placeholder {0}: i18n.number(state.progress, { style: 'percent' })
+#. placeholder {1}: state.update.versionName
+#: src/components/update-alert.tsx
+msgid "{0} of Tension {1}"
+msgstr "{0} av Tension {1}"
+
+#. Under a large rep count, as in "12 / reps"; the count itself is shown above
+#: src/screens/trainer.tsx
+msgid "{count, plural, one {rep} other {reps}}"
+msgstr "{count, plural, one {rep} other {reps}}"
+
+#. Under a finished set: its mode and weight, as in "Chain, 8 kg each", then each handle’s reps
+#: src/screens/earlier-sets.tsx
+msgid "{mode}, {weight} {unit} · Left {left}, right {right}"
+msgstr "{mode}, {weight} {unit} · Vänster {left}, höger {right}"
+
+#. Snackbar once a trainer is saved; the placeholder is the trainer’s name
+#: src/screens/save-trainer.tsx
+msgid "{name} saved"
+msgstr "{name} sparad"
+
+#. After the weight of each of the two cables; the unit is kg or lb, as in "8 kg each"
+#: src/trainer/labels.ts
+msgid "{unit} each"
+msgstr "{unit} vardera"
+
+#. After the weight of both cables together; the unit is kg or lb, as in "16 kg total"
+#: src/trainer/labels.ts
+msgid "{unit} total"
+msgstr "{unit} totalt"
+
+#. Earlier sets sheet when nothing finished: what makes a set appear here
+#: src/screens/earlier-sets.tsx
+msgid "A set ends when you stop the weight or start a new one."
+msgstr "Ett set slutar när du stoppar vikten eller startar ett nytt."
+
+#. Settings section about the app
+#: src/screens/settings.tsx
+msgid "About"
+msgstr "Om"
+
+#. Asks for the Bluetooth permission
+#: src/screens/trainer.tsx
+msgid "Allow"
+msgstr "Tillåt"
+
+#. Notice asking for the Bluetooth permission. Nearby devices is its name in Android
+#: src/screens/trainer.tsx
+msgid "Allow Nearby devices to find and connect to your trainer."
+msgstr "Tillåt Enheter i närheten för att hitta och ansluta till din tränare."
+
+#. Update dialog after opening the system setting that lets the app install its update
+#. placeholder {0}: state.update.versionName
+#: src/components/update-alert.tsx
+msgid "Allow Tension to install apps in the setting that opened, then come back and tap Update to install {0}."
+msgstr "Tillåt Tension att installera appar i inställningen som öppnades, kom sedan tillbaka och tryck på Uppdatera för att installera {0}."
+
+#. Dialog title before opening Android’s Display over other apps settings
+#: src/screens/overlay-permission.tsx
+msgid "Allow the floating controls"
+msgstr "Tillåt de flytande kontrollerna"
+
+#. Under a permission: Android allows it
+#: src/screens/settings.tsx
+msgid "Allowed"
+msgstr "Tillåts"
+
+#. Update dialog when the system installer failed
+#: src/components/update-alert.tsx
+msgid "Android couldn’t install the update."
+msgstr "Android kunde inte installera uppdateringen."
+
+#. Settings section
+#: src/screens/settings.tsx
+msgid "Appearance"
+msgstr "Utseende"
+
+#. Top bar button returning to the previous screen
+#: src/ui/screen.tsx
+msgid "Back"
+msgstr "Tillbaka"
+
+#. Notice when Bluetooth is off
+#: src/screens/trainer.tsx
+msgid "Bluetooth is off."
+msgstr "Bluetooth är avstängt."
+
+#. Closes a dialog without changes
+#. Closes a dialog without changes
+#. Closes a dialog without changes
+#. Closes a dialog without changes
+#. Closes a dialog without changes
+#. Closes the weight dialog
+#. Stops searching for the trainer
+#: src/components/update-alert.tsx
+#: src/screens/overlay-permission.tsx
+#: src/screens/settings.tsx
+#: src/screens/trainer.tsx
+#: src/ui/dialogs.tsx
+msgid "Cancel"
+msgstr "Avbryt"
+
+#. Resistance mode: the load rises the further the cable is pulled, like chains
+#: src/trainer/labels.ts
+msgid "Chain"
+msgstr "Kedja"
+
+#. Settings row looking for a newer version
+#: src/screens/settings.tsx
+msgid "Check for updates"
+msgstr "Sök efter uppdateringar"
+
+#. Settings row checking for updates
+#: src/screens/settings.tsx
+msgid "Check now"
+msgstr "Sök nu"
+
+#. Trainer error: a problem with the cable
+#: src/screens/trainer.tsx
+msgid "Check the rope."
+msgstr "Kontrollera repet."
+
+#. Settings row while looking for updates
+#: src/screens/settings.tsx
+msgid "Checking…"
+msgstr "Söker …"
+
+#. Closes a bottom sheet
+#. Closes an information dialog
+#: src/components/update-alert.tsx
+#: src/ui/sheets.tsx
+msgid "Close"
+msgstr "Stäng"
+
+#. Searches for and connects to the trainer
+#: src/screens/trainer.tsx
+msgid "Connect"
+msgstr "Anslut"
+
+#. Title of the dialog offering to save the connected trainer
+#: src/screens/save-trainer.tsx
+msgid "Connect automatically"
+msgstr "Anslut automatiskt"
+
+#. Under No trainer saved: how to save one
+#: src/screens/settings.tsx
+msgid "Connect to a trainer to save it"
+msgstr "Anslut till en tränare för att spara den"
+
+#. The trainer is connected
+#: src/screens/trainer.tsx
+msgid "Connected"
+msgstr "Ansluten"
+
+#. Connecting to the named trainer
+#: src/screens/trainer.tsx
+msgid "Connecting to {name}…"
+msgstr "Ansluter till {name}…"
+
+#. Notice after the trainer disconnected unexpectedly
+#: src/screens/trainer.tsx
+msgid "Connection lost."
+msgstr "Anslutningen bröts."
+
+#. Under the saved trainer’s name: the app connects to it as it is turned on
+#: src/screens/settings.tsx
+msgid "Connects automatically"
+msgstr "Ansluts automatiskt"
+
+#. Settings row when the releases could not be read
+#: src/screens/settings.tsx
+msgid "Couldn’t check for updates"
+msgstr "Kunde inte söka efter uppdateringar"
+
+#. Update dialog when the releases could not be read
+#: src/components/update-alert.tsx
+msgid "Couldn’t check for updates. Check your connection and try again."
+msgstr "Kunde inte söka efter uppdateringar. Kontrollera anslutningen och försök igen."
+
+#. Theme option
+#: src/screens/settings.tsx
+msgid "Dark"
+msgstr "Mörkt"
+
+#. Settings section only in debug builds
+#: src/screens/settings.tsx
+msgid "Developer"
+msgstr "Utvecklare"
+
+#. Disconnects from the trainer
+#: src/screens/trainer.tsx
+msgid "Disconnect"
+msgstr "Koppla från"
+
+#. Settings row: the Android permission the floating controls need; its name there
+#: src/screens/settings.tsx
+msgid "Display over other apps"
+msgstr "Visa över andra appar"
+
+#. Dialog title while downloading
+#: src/components/update-alert.tsx
+msgid "Downloading update"
+msgstr "Laddar ned uppdatering"
+
+#. App bar button opening the sets finished since connecting to the trainer
+#. Title of the sheet listing the sets finished since connecting to the trainer
+#: src/screens/earlier-sets.tsx
+#: src/screens/trainer.tsx
+msgid "Earlier sets"
+msgstr "Tidigare set"
+
+#. Resistance mode: heavier while lowering than while lifting
+#: src/trainer/labels.ts
+msgid "Eccentric"
+msgstr "Excentrisk"
+
+#. App bar toggle showing mode, weight and start in a small window over other apps
+#. Choice of what opens: the small window of controls over other apps
+#: src/screens/settings.tsx
+#: src/screens/trainer.tsx
+msgid "Floating controls"
+msgstr "Flytande kontroller"
+
+#. Choice of what opens: the floating controls as their small bubble
+#: src/screens/settings.tsx
+msgid "Floating controls, minimised"
+msgstr "Flytande kontroller, minimerade"
+
+#. Removes the saved trainer
+#: src/screens/settings.tsx
+msgid "Forget"
+msgstr "Glöm"
+
+#. Button removing the saved trainer
+#: src/screens/settings.tsx
+msgid "Forget this trainer"
+msgstr "Glöm den här tränaren"
+
+#. Title of the dialog confirming that the saved trainer is removed
+#: src/screens/settings.tsx
+msgid "Forget this trainer?"
+msgstr "Glömma den här tränaren?"
+
+#. Under Simulated trainer: when switching it takes effect
+#: src/screens/settings.tsx
+msgid "From the next connection"
+msgstr "Från nästa anslutning"
+
+#. Dialog title while installing
+#: src/components/update-alert.tsx
+msgid "Installing update"
+msgstr "Installerar uppdatering"
+
+#. Settings row opening the app’s language
+#: src/screens/settings.tsx
+msgid "Language"
+msgstr "Språk"
+
+#. Puts off installing an update
+#. Puts off the offer to save the connected trainer
+#: src/components/update-alert.tsx
+#: src/screens/trainer.tsx
+msgid "Later"
+msgstr "Senare"
+
+#. The trainer’s left handle and cable
+#: src/screens/trainer.tsx
+msgid "Left"
+msgstr "Vänster"
+
+#. Settings row opening the licenses of the open-source software the app uses
+#. Title of the screen listing the open-source software the app uses
+#: src/screens/licenses.tsx
+#: src/screens/settings.tsx
+msgid "Licenses"
+msgstr "Licenser"
+
+#. Theme option
+#: src/screens/settings.tsx
+msgid "Light"
+msgstr "Ljust"
+
+#. Button lowering the weight
+#: src/screens/trainer.tsx
+msgid "Lower the weight"
+msgstr "Minska vikten"
+
+#. Settings row: the Android permission for Bluetooth; its name there
+#: src/screens/settings.tsx
+msgid "Nearby devices"
+msgstr "Enheter i närheten"
+
+#. Button beside the rep count ending the set under way and counting reps from zero
+#: src/screens/trainer.tsx
+msgid "New set"
+msgstr "Nytt set"
+
+#. Update channel: a build of the newest changes each day
+#: src/screens/settings.tsx
+msgid "Nightly"
+msgstr "Nattlig"
+
+#. Earlier sets sheet when nothing finished
+#: src/screens/earlier-sets.tsx
+msgid "No sets yet"
+msgstr "Inga set än"
+
+#. Notice after a search for the trainer found nothing
+#: src/screens/trainer.tsx
+msgid "No trainer found. Check that it is switched on and close by."
+msgstr "Ingen tränare hittades. Kontrollera att den är påslagen och i närheten."
+
+#. Settings row before saving one
+#: src/screens/settings.tsx
+msgid "No trainer saved"
+msgstr "Ingen tränare sparad"
+
+#. Under a permission: Android does not allow it yet
+#: src/screens/settings.tsx
+msgid "Not allowed"
+msgstr "Tillåts inte"
+
+#. No trainer is connected
+#: src/screens/trainer.tsx
+msgid "Not connected"
+msgstr "Inte ansluten"
+
+#. Choice of what opens when the saved trainer connects: only the connection is made
+#: src/screens/settings.tsx
+msgid "Nothing"
+msgstr "Inget"
+
+#. Settings row: the Android permission to show notifications; its name there
+#: src/screens/settings.tsx
+msgid "Notifications"
+msgstr "Aviseringar"
+
+#. Dialog before opening Android’s list of apps allowed to display over other apps; the switch is named so there
+#: src/screens/overlay-permission.tsx
+msgid "On the next screen, tap Tension and turn on Allow display over other apps."
+msgstr "Tryck på Tension på nästa skärm och slå på Tillåt visning över andra appar."
+
+#. Settings row choosing what opens when the app connects to the saved trainer by itself
+#. Title of the dialog choosing what opens when the saved trainer connects
+#: src/screens/settings.tsx
+msgid "Open on connect"
+msgstr "Öppna vid anslutning"
+
+#. Opens a system settings screen
+#. Opens the app’s system settings
+#: src/screens/overlay-permission.tsx
+#: src/screens/trainer.tsx
+msgid "Open settings"
+msgstr "Öppna inställningar"
+
+#. Settings section showing what Android allows the app
+#: src/screens/settings.tsx
+msgid "Permissions"
+msgstr "Behörigheter"
+
+#. Body of the app-wide error screen
+#: src/components/app-error.tsx
+msgid "Please try again."
+msgstr "Försök igen."
+
+#. Button raising the weight
+#: src/screens/trainer.tsx
+msgid "Raise the weight"
+msgstr "Öka vikten"
+
+#. Connects to the trainer again
+#: src/screens/trainer.tsx
+msgid "Reconnect"
+msgstr "Anslut igen"
+
+#. Shown for a package without a license file; the license is a name like MIT
+#: src/screens/licenses.tsx
+msgid "Released under the {kind} license. The package includes no license text."
+msgstr "Släppt under licensen {kind}. Paketet innehåller ingen licenstext."
+
+#. Saves the connected trainer in place of the saved one
+#: src/screens/save-trainer.tsx
+msgid "Replace"
+msgstr "Ersätt"
+
+#. The trainer’s right handle and cable
+#: src/screens/trainer.tsx
+msgid "Right"
+msgstr "Höger"
+
+#. Saves the connected trainer
+#: src/screens/save-trainer.tsx
+msgid "Save"
+msgstr "Spara"
+
+#. Dialog offering to save the connected trainer; the placeholder is its name. Allow is the button in Android’s own dialog, which follows
+#: src/screens/save-trainer.tsx
+msgid "Save {name} and connect to it automatically when it’s turned on. Choose Allow in the next dialog."
+msgstr "Spara {name} och anslut till den automatiskt när den slås på. Välj Tillåt i nästa dialogruta."
+
+#. Dialog offering to save the connected trainer in place of the saved one; the placeholders are the connected trainer’s name, then the saved one’s. Allow is the button in Android’s own dialog, which follows
+#: src/screens/save-trainer.tsx
+msgid "Save {name} instead of {replacing} and connect to it automatically when it’s turned on. Choose Allow in the next dialog."
+msgstr "Spara {name} i stället för {replacing} och anslut till den automatiskt när den slås på. Välj Tillåt i nästa dialogruta."
+
+#. Settings row saving the connected trainer; its name is shown below
+#: src/screens/settings.tsx
+msgid "Save this trainer"
+msgstr "Spara den här tränaren"
+
+#. Settings row saving the connected trainer in place of the saved one; its name is shown below
+#: src/screens/settings.tsx
+msgid "Save this trainer instead"
+msgstr "Spara den här tränaren i stället"
+
+#. Looking for a trainer over Bluetooth
+#: src/screens/trainer.tsx
+msgid "Searching…"
+msgstr "Söker…"
+
+#. Sets the typed weight on the trainer
+#: src/screens/trainer.tsx
+msgid "Set"
+msgstr "Ställ in"
+
+#. Button beside − and + making them, and typing, change both cables’ weight together
+#: src/screens/trainer.tsx
+msgid "Set the total weight"
+msgstr "Ställ in den totala vikten"
+
+#. Button beside − and + making them, and typing, change the weight of each cable
+#: src/screens/trainer.tsx
+msgid "Set the weight of each cable"
+msgstr "Ställ in vikten för varje kabel"
+
+#. App bar button opening the settings
+#. Title of the settings screen
+#: src/screens/settings.tsx
+#: src/screens/trainer.tsx
+msgid "Settings"
+msgstr "Inställningar"
+
+#. Debug setting: Connect reaches a pretend trainer that lifts by itself instead of a real one
+#: src/screens/settings.tsx
+msgid "Simulated trainer"
+msgstr "Simulerad tränare"
+
+#. Title of the app-wide error screen
+#: src/components/app-error.tsx
+msgid "Something went wrong"
+msgstr "Något gick fel"
+
+#. App bar toggle playing a short chime and saying the count every time a rep is counted
+#: src/screens/trainer.tsx
+msgid "Sound for each rep"
+msgstr "Ljud för varje rep"
+
+#. Resistance mode: the load rises with how fast the cable moves
+#: src/trainer/labels.ts
+msgid "Speed"
+msgstr "Hastighet"
+
+#. Update channel: tested releases only
+#: src/screens/settings.tsx
+msgid "Stable"
+msgstr "Stabil"
+
+#. Resistance mode: the same load out and back
+#: src/trainer/labels.ts
+msgid "Standard"
+msgstr "Standard"
+
+#. Engages the trainer’s resistance
+#: src/screens/trainer.tsx
+msgid "Start"
+msgstr "Starta"
+
+#. Releases the trainer’s resistance
+#: src/screens/trainer.tsx
+msgid "Stop"
+msgstr "Stoppa"
+
+#. Theme option following the phone
+#: src/screens/settings.tsx
+msgid "System default"
+msgstr "Systemstandard"
+
+#. Choice of what opens: the app itself; its name
+#. Title of the main screen: the app name
+#: src/screens/settings.tsx
+#: src/screens/trainer.tsx
+msgid "Tension"
+msgstr "Tension"
+
+#. Update dialog offering a new version, with its version name
+#. placeholder {0}: state.update.versionName
+#: src/components/update-alert.tsx
+msgid "Tension {0} is ready to install."
+msgstr "Tension {0} är redo att installeras."
+
+#. Update dialog while the system installs the new version
+#: src/components/update-alert.tsx
+msgid "Tension restarts once Android has installed it."
+msgstr "Tension startar om när Android har installerat den."
+
+#. Dialog confirming that the saved trainer is removed; the placeholder is its name
+#: src/screens/settings.tsx
+msgid "Tension will no longer connect to {savedName} automatically."
+msgstr "Tension ansluter inte längre automatiskt till {savedName}."
+
+#. Update dialog when the downloaded file did not match its checksum
+#: src/components/update-alert.tsx
+msgid "The downloaded update was damaged, so it wasn’t installed. Try again."
+msgstr "Den nedladdade uppdateringen var skadad och installerades inte. Försök igen."
+
+#. Trainer error: the motor is too hot
+#: src/screens/trainer.tsx
+msgid "The trainer is overheating. Let it cool down."
+msgstr "Tränaren är överhettad. Låt den svalna."
+
+#. Snackbar when Android did not find the trainer, or its dialog was declined, while saving it
+#: src/screens/save-trainer.tsx
+msgid "The trainer wasn’t saved. Keep it switched on and close by, and try again."
+msgstr "Tränaren sparades inte. Håll den påslagen och i närheten och försök igen."
+
+#. Update dialog when downloading the new version failed
+#: src/components/update-alert.tsx
+msgid "The update couldn’t be downloaded. Check your connection and try again."
+msgstr "Uppdateringen kunde inte laddas ned. Kontrollera anslutningen och försök igen."
+
+#. Dialog title
+#. Settings row: light, dark or system
+#: src/screens/settings.tsx
+msgid "Theme"
+msgstr "Tema"
+
+#. Snackbar when the phone cannot watch for the trainer
+#: src/screens/save-trainer.tsx
+msgid "This phone can’t connect to a trainer automatically"
+msgstr "Den här telefonen kan inte ansluta till en tränare automatiskt"
+
+#. Notice after connecting to a trainer model, or one reporting a weight range, the app cannot control
+#: src/screens/trainer.tsx
+msgid "This trainer isn’t supported, so the app won’t control it."
+msgstr "Den här tränaren stöds inte, så appen styr den inte."
+
+#. Name for a trainer that has none
+#: src/screens/trainer.tsx
+msgid "Trainer"
+msgstr "Tränare"
+
+#. Settings section about the saved trainer
+#: src/screens/settings.tsx
+msgctxt "settings section"
+msgid "Trainer"
+msgstr "Tränare"
+
+#. Trainer error that a restart fixes; the number is the trainer’s error code
+#: src/screens/trainer.tsx
+msgid "Trainer error {code}. Restart the trainer."
+msgstr "Fel {code} på tränaren. Starta om den."
+
+#. Snackbar after removing the saved trainer
+#: src/screens/settings.tsx
+msgid "Trainer forgotten"
+msgstr "Tränaren är glömd"
+
+#. Retries a failed update
+#. Retries after an app-wide error
+#. Searches for the trainer again
+#: src/components/app-error.tsx
+#: src/components/update-alert.tsx
+#: src/screens/trainer.tsx
+msgid "Try again"
+msgstr "Försök igen"
+
+#. Asks Android to turn Bluetooth on
+#: src/screens/trainer.tsx
+msgid "Turn on"
+msgstr "Slå på"
+
+#. Settings row when no update is available
+#: src/screens/settings.tsx
+msgid "Up to date"
+msgstr "Senaste versionen"
+
+#. Downloads and installs the new version
+#: src/components/update-alert.tsx
+msgid "Update"
+msgstr "Uppdatera"
+
+#. Dialog title offering a new version
+#. Settings row when an update is available
+#: src/components/update-alert.tsx
+#: src/screens/settings.tsx
+msgid "Update available"
+msgstr "Uppdatering tillgänglig"
+
+#. Dialog title
+#. Settings row choosing which releases the app updates to
+#: src/screens/settings.tsx
+msgid "Update channel"
+msgstr "Uppdateringskanal"
+
+#. Dialog title when an update failed
+#: src/components/update-alert.tsx
+msgid "Update failed"
+msgstr "Uppdateringen misslyckades"
+
+#. Settings section
+#: src/screens/settings.tsx
+msgid "Updates"
+msgstr "Uppdateringar"
+
+#. Settings row showing the app version
+#: src/screens/settings.tsx
+msgid "Version"
+msgstr "Version"

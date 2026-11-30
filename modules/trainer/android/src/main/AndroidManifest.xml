@@ -1,0 +1,58 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- Finding and talking to the trainer. Scanning never derives location. -->
+  <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
+  <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+  <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+  <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+  <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30" />
+  <uses-feature android:name="android.hardware.bluetooth_le" android:required="true" />
+
+  <!-- Keeping the connection and the floating controls while another app is in front. -->
+  <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+  <!-- Open automatically: Android watches for the saved trainer and wakes the app as it turns on
+       (TrainerWake), which may then start the trainer's service and open from the background. -->
+  <uses-permission android:name="android.permission.REQUEST_OBSERVE_COMPANION_DEVICE_PRESENCE" />
+  <uses-permission android:name="android.permission.REQUEST_COMPANION_START_FOREGROUND_SERVICES_FROM_BACKGROUND" />
+  <uses-feature android:name="android.software.companion_device_setup" android:required="false" />
+
+  <!-- Saying each rep's count aloud with the phone's text to speech (Speaker). -->
+  <queries>
+    <intent>
+      <action android:name="android.intent.action.TTS_SERVICE" />
+    </intent>
+  </queries>
+
+  <application>
+    <service
+      android:name="expo.modules.trainer.TrainerService"
+      android:exported="false"
+      android:foregroundServiceType="connectedDevice" />
+
+    <!-- Woken by Android as the saved trainer turns on (TrainerWake). -->
+    <service
+      android:name="expo.modules.trainer.TrainerWakeService"
+      android:exported="true"
+      android:permission="android.permission.BIND_COMPANION_DEVICE_SERVICE">
+      <intent-filter>
+        <action android:name="android.companion.CompanionDeviceService" />
+      </intent-filter>
+    </service>
+
+    <!-- A Quick Settings tile that shows and hides the floating controls. -->
+    <service
+      android:name="expo.modules.trainer.TrainerTileService"
+      android:exported="true"
+      android:icon="@drawable/trainer_notification"
+      android:label="@string/trainer_tile"
+      android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+      <intent-filter>
+        <action android:name="android.service.quicksettings.action.QS_TILE" />
+      </intent-filter>
+      <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="true" />
+    </service>
+  </application>
+</manifest>

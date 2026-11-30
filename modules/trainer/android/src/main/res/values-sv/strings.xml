@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="trainer_channel">Anslutning till tränaren</string>
+  <string name="trainer_fallback_name">Tränare</string>
+  <string name="trainer_searching">Söker…</string>
+  <string name="trainer_connecting">Ansluter…</string>
+  <string name="trainer_connected">Ansluten</string>
+  <string name="trainer_idle">Inte ansluten</string>
+  <string name="trainer_problem_permission">Tillåt Enheter i närheten i appen för att ansluta.</string>
+  <string name="trainer_problem_bluetooth_off">Slå på Bluetooth för att ansluta.</string>
+  <string name="trainer_problem_not_found">Ingen tränare hittades. Är den påslagen?</string>
+  <string name="trainer_problem_lost">Anslutningen bröts.</string>
+  <string name="trainer_problem_unsupported">Den här tränaren stöds inte.</string>
+  <string name="trainer_connect">Anslut</string>
+  <string name="trainer_open_app">Öppna appen</string>
+  <string name="trainer_mode_standard">Standard</string>
+  <string name="trainer_mode_eccentric">Excentrisk</string>
+  <string name="trainer_mode_chain">Kedja</string>
+  <string name="trainer_mode_speed">Hastighet</string>
+  <string name="trainer_unit_kg">kg</string>
+  <string name="trainer_unit_lb">lb</string>
+  <string name="trainer_start">Starta</string>
+  <string name="trainer_stop">Stoppa</string>
+  <string name="trainer_decrease">Minska vikten</string>
+  <string name="trainer_increase">Öka vikten</string>
+  <string name="trainer_collapse">Minimera</string>
+  <string name="trainer_close">Stäng kontrollerna</string>
+  <string name="trainer_expand">Visa kontrollerna</string>
+  <string name="trainer_fault_heat">Tränaren är överhettad. Låt den svalna.</string>
+  <string name="trainer_fault_rope">Kontrollera repet.</string>
+  <string name="trainer_fault_restart">Fel %1$d på tränaren. Starta om den.</string>
+  <string name="trainer_notification_connected">%1$s, %2$s</string>
+  <string name="trainer_each">%1$s vardera</string>
+  <string name="trainer_total">%1$s totalt</string>
+  <string name="trainer_notification_show">Visa kontroller</string>
+  <string name="trainer_notification_stop">Koppla från</string>
+  <string name="trainer_tile">Kontroller</string>
+  <string name="trainer_switch_to_each">Ställ in vikten för varje kabel</string>
+  <string name="trainer_switch_to_total">Ställ in den totala vikten</string>
+</resources>

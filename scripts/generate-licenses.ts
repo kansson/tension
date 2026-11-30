@@ -1,0 +1,136 @@
+// The open-source licences shown under Settings → Licenses: every package the app depends on
+// directly, with its version, licence and licence text as installed, and the native Android
+// libraries the app's modules add, listed below. Run `pnpm run licenses:generate` after adding,
+// removing or upgrading a dependency, and update `nativeLibraries` when the native ones change.
+import { readdir, readFile, writeFile } from 'node:fs/promises'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { z } from 'zod'
+
+const root = new URL('../', import.meta.url)
+
+const manifest = z
+  .object({ dependencies: z.record(z.string(), z.string()) })
+  .parse(JSON.parse(await readFile(new URL('package.json', root), 'utf8')))
+
+/** What a dependency's manifest says about itself; licence and repository have two forms. */
+const packageManifest = z.object({
+  version: z.string(),
+  license: z
+    .union([z.string(), z.object({ type: z.string() }).transform((value) => value.type)])
+    .nullish(),
+  repository: z
+    .union([z.string(), z.object({ url: z.string() }).transform((value) => value.url)])
+    .nullish(),
+})
+
+/** A direct dependency's folder: pnpm links each one at the top of node_modules. */
+function packageDirectory(name: string) {
+  return path.join(fileURLToPath(root), 'node_modules', name)
+}
+
+async function licenceText(directory: string) {
+  const files = await readdir(directory)
+  const file = files.find((entry) => /^(?:licen[cs]e|copying)(?:\.(?:md|txt))?$/iu.test(entry))
+
+  return file ? reflow(await readFile(path.join(directory, file), 'utf8')) : null
+}
+
+/** A package's NOTICE when it says that something bundled is under the Apache License 2.0. */
+async function noticeText(directory: string) {
+  const files = await readdir(directory)
+  const file = files.find((entry) => /^notice(?:\.(?:md|txt))?$/iu.test(entry))
+  const text = file ? await readFile(path.join(directory, file), 'utf8') : ''
+
+  return /Apache License,? Version 2\.0/iu.test(text) ? reflow(text) : null
+}
+
+/**
+ * Joins the hard-wrapped lines of each paragraph, so the text wraps to the phone's width instead
+ * of breaking where an 80-column file did.
+ */
+function reflow(text: string) {
+  return text
+    .trim()
+    .split(/\n\s*\n/u)
+    .map((paragraph: string) => paragraph.replace(/\s*\n\s*/gu, ' ').trim())
+    .join('\n\n')
+}
+
+function repositoryUrl(url: string | null | undefined) {
+  return url ? url.replace(/^git\+/u, '').replace(/\.git$/u, '') : null
+}
+
+const licences = []
+
+/**
+ * Native Android libraries the app's modules add (their `android/build.gradle`), with the versions
+ * Gradle resolves for a release build
+ * (`./gradlew :app:dependencies --configuration releaseRuntimeClasspath`). All are Apache 2.0.
+ */
+const nativeLibraries = [
+  { name: 'AndroidX DynamicAnimation', version: '1.1.0' },
+  { name: 'AndroidX Lifecycle', version: '2.10.0' },
+  { name: 'AndroidX SavedState', version: '1.4.0' },
+  { name: 'Jetpack Compose', version: '1.12.1' },
+  { name: 'Jetpack Compose Material 3', version: '1.5.0-beta01' },
+  { name: 'Kotlin standard library', version: '2.2.20' },
+]
+
+const apache = reflow(await readFile(new URL('scripts/licenses/Apache-2.0.txt', root), 'utf8'))
+
+for (const [name, specifier] of Object.entries(manifest.dependencies).sort(([a], [b]) =>
+  a.localeCompare(b),
+)) {
+  // Local packages are the app's own code, not open source it uses.
+  if (specifier.startsWith('workspace:') || specifier.startsWith('file:')) continue
+
+  const directory = packageDirectory(name)
+
+  const installed = packageManifest.parse(
+    JSON.parse(await readFile(path.join(directory, 'package.json'), 'utf8')),
+  )
+
+  const notice = await noticeText(directory)
+  const own = await licenceText(directory)
+
+  // A NOTICE names a licence for what the package bundles, such as Material Symbols' Apache 2.0
+  // icons in an MIT package; both apply, and the text shows the NOTICE above the licences.
+  licences.push({
+    name,
+    version: installed.version,
+    license:
+      notice && installed.license && installed.license !== 'Apache-2.0'
+        ? `${installed.license} AND Apache-2.0`
+        : (installed.license ?? null),
+    repository: repositoryUrl(installed.repository),
+    text: notice
+      ? [notice, own, installed.license === 'Apache-2.0' && own ? null : apache]
+          .filter(Boolean)
+          .join('\n\n')
+      : own,
+  })
+}
+
+for (const library of nativeLibraries) {
+  licences.push({ ...library, license: 'Apache-2.0', repository: null, text: apache })
+}
+
+// Packages from one repository share its licence; some are published without their own copy.
+for (const entry of licences) {
+  entry.text ??=
+    (entry.repository
+      ? licences.find((other) => other.text && other.repository === entry.repository)?.text
+      : null) ?? (entry.license === 'Apache-2.0' ? apache : null)
+}
+
+await writeFile(
+  new URL('src/settings/licenses.json', root),
+  `${JSON.stringify(
+    licences.map(({ repository: _repository, ...entry }) => entry),
+    null,
+    2,
+  )}\n`,
+)
+
+console.log(`Wrote ${licences.length} licences`)
