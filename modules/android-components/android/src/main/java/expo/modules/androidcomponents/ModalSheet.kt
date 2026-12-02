@@ -199,9 +199,13 @@ private fun PartialSheetDialog(
       val density = LocalDensity.current
       var contentHeight by remember { mutableIntStateOf(0) }
       val openingHeight = maxHeight * OPENING_FRACTION
-      // Until the content is measured, the opening stop stands in for its height.
+      // Until the content is measured, the opening stop stands in for its height. Once it is, the
+      // stop stays a pixel short of the content: Material drops the partial stop when the peek
+      // equals the sheet's height, and a show or settle already heading for it then ends without
+      // an offset (foundation's `anchoredDrag` reads the vanished anchor), which crashes the
+      // scaffold's next layout. Short content still opens in full; the pixel is its bottom inset.
       val peekHeight = if (contentHeight > 0) {
-        minOf(openingHeight, with(density) { contentHeight.toDp() })
+        minOf(openingHeight, with(density) { (contentHeight - 1).toDp() })
       } else {
         openingHeight
       }
