@@ -314,6 +314,11 @@ msgstr "Licenses"
 msgid "Light"
 msgstr "Light"
 
+#. Rep sound level: louder than the phone’s media volume allows
+#: src/screens/settings.tsx
+msgid "Loud"
+msgstr "Loud"
+
 #. Button lowering the weight
 #: src/screens/trainer.tsx
 msgid "Lower the weight"
@@ -348,6 +353,11 @@ msgstr "No trainer found. Check that it is switched on and close by."
 #: src/screens/settings.tsx
 msgid "No trainer saved"
 msgstr "No trainer saved"
+
+#. Rep sound level: the default
+#: src/screens/settings.tsx
+msgid "Normal"
+msgstr "Normal"
 
 #. Under a permission: Android does not allow it yet
 #: src/screens/settings.tsx
@@ -396,6 +406,11 @@ msgstr "Permissions"
 #: src/components/app-error.tsx
 msgid "Please try again."
 msgstr "Please try again."
+
+#. Rep sound level: softer than the phone’s media volume
+#: src/screens/settings.tsx
+msgid "Quiet"
+msgstr "Quiet"
 
 #. Button raising the weight
 #: src/screens/trainer.tsx
@@ -488,6 +503,12 @@ msgstr "Something went wrong"
 #: src/screens/trainer.tsx
 msgid "Sound for each rep"
 msgstr "Sound for each rep"
+
+#. Settings row choosing how loud the chime and spoken count for each rep play
+#. Title of the dialog choosing how loud the chime and spoken count for each rep play
+#: src/screens/settings.tsx
+msgid "Sound level"
+msgstr "Sound level"
 
 #. Resistance mode: the load rises with how fast the cable moves
 #: src/trainer/labels.ts
@@ -583,7 +604,7 @@ msgstr "This trainer isn’t supported, so the app won’t control it."
 msgid "Trainer"
 msgstr "Trainer"
 
-#. Settings section about the saved trainer
+#. Settings section about the saved trainer and the rep sound
 #: src/screens/settings.tsx
 msgctxt "settings section"
 msgid "Trainer"

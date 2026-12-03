@@ -5,7 +5,12 @@ import { useState } from 'react'
 import { useFeedback } from '@/lib/feedback'
 import { type Preferences, setPreference, type Theme, usePreferences } from '@/settings/preferences'
 import { changeTheme } from '@/settings/theme'
-import { openChoices, type OpenOnConnect } from '@/trainer/state'
+import {
+  openChoices,
+  type OpenOnConnect,
+  type RepSoundLevel,
+  repSoundLevels,
+} from '@/trainer/state'
 import { useSavedTrainer, useTrainerAccess, useTrainerState } from '@/trainer/use-trainer'
 import { ChoiceDialog, StatusDialog } from '@/ui/dialogs'
 import { Group, type GroupRow, List } from '@/ui/primitives'
@@ -29,6 +34,7 @@ type Dialog =
   | 'forgetTrainer'
   | 'open'
   | 'overlay'
+  | 'repSoundLevel'
   | null
 
 export function SettingsScreen() {
@@ -91,6 +97,18 @@ export function SettingsScreen() {
     minimised: t({
       message: 'Floating controls, minimised',
       comment: 'Choice of what opens: the floating controls as their small bubble',
+    }),
+  }
+
+  const soundLevels: Record<RepSoundLevel, string> = {
+    quiet: t({
+      message: 'Quiet',
+      comment: 'Rep sound level: softer than the phone’s media volume',
+    }),
+    normal: t({ message: 'Normal', comment: 'Rep sound level: the default' }),
+    loud: t({
+      message: 'Loud',
+      comment: 'Rep sound level: louder than the phone’s media volume allows',
     }),
   }
 
@@ -247,6 +265,17 @@ export function SettingsScreen() {
     },
   ]
 
+  const soundLevelRow: GroupRow = {
+    key: 'repSoundLevel',
+    glyph: 'repSound',
+    label: t({
+      message: 'Sound level',
+      comment: 'Settings row choosing how loud the chime and spoken count for each rep play',
+    }),
+    value: soundLevels[state.repSoundLevel],
+    onPress: () => setDialog('repSoundLevel'),
+  }
+
   const appearanceRows: GroupRow[] = [
     {
       key: 'theme',
@@ -294,16 +323,14 @@ export function SettingsScreen() {
       navigation='back'
     >
       <List grouped>
-        {saved.supported ? (
-          <Group
-            title={t({
-              message: 'Trainer',
-              context: 'settings section',
-              comment: 'Settings section about the saved trainer',
-            })}
-            rows={trainerRows}
-          />
-        ) : null}
+        <Group
+          title={t({
+            message: 'Trainer',
+            context: 'settings section',
+            comment: 'Settings section about the saved trainer and the rep sound',
+          })}
+          rows={[...(saved.supported ? trainerRows : []), soundLevelRow]}
+        />
         <Group
           title={t({
             message: 'Permissions',
@@ -451,6 +478,18 @@ export function SettingsScreen() {
           // Choosing closes this dialog, but a choice may have opened the next one: the floating
           // controls' permission. Only this dialog is closed.
           onDismiss={() => setDialog((current) => (current === 'open' ? null : current))}
+        />
+      ) : dialog === 'repSoundLevel' ? (
+        <ChoiceDialog
+          title={t({
+            message: 'Sound level',
+            comment:
+              'Title of the dialog choosing how loud the chime and spoken count for each rep play',
+          })}
+          options={repSoundLevels.map((value) => ({ value, label: soundLevels[value] }))}
+          selected={state.repSoundLevel}
+          onSelect={(level) => Trainer.setRepSoundLevel(level)}
+          onDismiss={() => setDialog(null)}
         />
       ) : dialog === 'updateChannel' ? (
         <ChoiceDialog
