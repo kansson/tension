@@ -314,6 +314,11 @@ msgstr "Licenser"
 msgid "Light"
 msgstr "Ljust"
 
+#. Rep sound level: louder than the phone’s media volume allows
+#: src/screens/settings.tsx
+msgid "Loud"
+msgstr "Högt"
+
 #. Button lowering the weight
 #: src/screens/trainer.tsx
 msgid "Lower the weight"
@@ -348,6 +353,11 @@ msgstr "Ingen tränare hittades. Kontrollera att den är påslagen och i närhet
 #: src/screens/settings.tsx
 msgid "No trainer saved"
 msgstr "Ingen tränare sparad"
+
+#. Rep sound level: the default
+#: src/screens/settings.tsx
+msgid "Normal"
+msgstr "Normalt"
 
 #. Under a permission: Android does not allow it yet
 #: src/screens/settings.tsx
@@ -396,6 +406,11 @@ msgstr "Behörigheter"
 #: src/components/app-error.tsx
 msgid "Please try again."
 msgstr "Försök igen."
+
+#. Rep sound level: softer than the phone’s media volume
+#: src/screens/settings.tsx
+msgid "Quiet"
+msgstr "Lågt"
 
 #. Button raising the weight
 #: src/screens/trainer.tsx
@@ -488,6 +503,12 @@ msgstr "Något gick fel"
 #: src/screens/trainer.tsx
 msgid "Sound for each rep"
 msgstr "Ljud för varje rep"
+
+#. Settings row choosing how loud the chime and spoken count for each rep play
+#. Title of the dialog choosing how loud the chime and spoken count for each rep play
+#: src/screens/settings.tsx
+msgid "Sound level"
+msgstr "Ljudnivå"
 
 #. Resistance mode: the load rises with how fast the cable moves
 #: src/trainer/labels.ts
@@ -583,7 +604,7 @@ msgstr "Den här tränaren stöds inte, så appen styr den inte."
 msgid "Trainer"
 msgstr "Tränare"
 
-#. Settings section about the saved trainer
+#. Settings section about the saved trainer and the rep sound
 #: src/screens/settings.tsx
 msgctxt "settings section"
 msgid "Trainer"

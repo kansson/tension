@@ -58,6 +58,21 @@ enum class WeightView(val id: String, val cables: Int) {
   }
 }
 
+/**
+ * How loud the rep sound plays: the chime's and the spoken count's share of the phone's media
+ * volume, and how far [Loudness] lifts both above it, in millibels. [LOUD] goes past what the media
+ * volume alone allows.
+ */
+enum class RepSoundLevel(val id: String, val chime: Float, val speech: Float, val boost: Int) {
+  QUIET("quiet", 0.25f, 0.4f, 0),
+  NORMAL("normal", 0.6f, 1f, 0),
+  LOUD("loud", 1f, 1f, 1000);
+
+  companion object {
+    fun fromId(id: String?) = entries.firstOrNull { it.id == id }
+  }
+}
+
 /** Everything the app and the overlay show. Weights are one cable's, in the trainer's unit. */
 data class TrainerState(
   val connection: Connection = Connection.IDLE,
@@ -77,6 +92,7 @@ data class TrainerState(
   val weightView: WeightView = WeightView.CABLE,
   /** A chime for each rep, which plays even while another app is in front. */
   val repSound: Boolean = true,
+  val repSoundLevel: RepSoundLevel = RepSoundLevel.NORMAL,
   /** Debug builds only: connect to [SimulatedLink] instead of a trainer over Bluetooth. */
   val simulated: Boolean = false
 ) {
@@ -98,6 +114,7 @@ data class TrainerState(
     "overlay" to overlay,
     "weightView" to weightView.id,
     "repSound" to repSound,
+    "repSoundLevel" to repSoundLevel.id,
     "simulated" to simulated
   )
 }
@@ -159,6 +176,7 @@ object Trainer {
   private const val PREFERENCES = "trainer"
   private const val WEIGHT_VIEW = "weightView"
   private const val REP_SOUND = "repSound"
+  private const val REP_SOUND_LEVEL = "repSoundLevel"
   private const val SIMULATED = "simulated"
 
   /** How often a refused write is tried again while letting go, so the release is not lost. */
@@ -168,15 +186,31 @@ object Trainer {
   /** How long after a rep's chime its count is said, so the two follow rather than overlap. */
   private const val COUNT_AFTER_CHIME_MS = 150L
 
+  /** How long music stays lowered after the rep sound has ended, so it does not rise mid-word. */
+  private const val DUCK_AFTER_MS = 500L
+
+  /** The chime's length, for when nothing is said after it. */
+  private const val CHIME_MS = 350L
+
+  /** Music comes back up after this long even if speech never says it is done. */
+  private const val DUCK_LONGEST_MS = 4000L
+
   private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
   private val mutableState = MutableStateFlow(TrainerState())
   private val mutableWorkout = MutableStateFlow(WorkoutState())
   private val counter = RepCounter()
-  private val repSound = RepSound()
+
+  /** The rep sound's session and its lift above the media volume; made once there is a context. */
+  private var loudness: Loudness? = null
+  private var repSound: RepSound? = null
 
   /** Says each rep's count after its chime; held ready while a trainer is connected with the sound on. */
   private var repCount: Speaker? = null
   private var counting: Job? = null
+
+  /** Lowers music while the rep sound plays; made once there is a context. */
+  private var ducking: Ducking? = null
+  private var unducking: Job? = null
   private var appContext: Context? = null
   private val sets = SetLog()
   private val mutableHistory = MutableStateFlow<List<SetRecord>>(emptyList())
@@ -234,6 +268,7 @@ object Trainer {
       it.copy(
         weightView = view,
         repSound = saved.getBoolean(REP_SOUND, true),
+        repSoundLevel = RepSoundLevel.fromId(saved.getString(REP_SOUND_LEVEL, null)) ?: RepSoundLevel.NORMAL,
         simulated = debuggable && saved.getBoolean(SIMULATED, false)
       )
     }
@@ -244,6 +279,14 @@ object Trainer {
     preferences?.edit()?.putBoolean(REP_SOUND, on)?.apply()
     mutableState.update { it.copy(repSound = on) }
     syncSpeaker()
+  }
+
+  /** How loud the rep sound plays, kept between app starts. Plays the chime at it, to be heard. */
+  fun setRepSoundLevel(level: RepSoundLevel) {
+    preferences?.edit()?.putString(REP_SOUND_LEVEL, level.id)?.apply()
+    mutableState.update { it.copy(repSoundLevel = level) }
+    duck(CHIME_MS + DUCK_AFTER_MS)
+    chime(level)
   }
 
   /** Debug builds only. Takes effect from the next connection. */
@@ -260,21 +303,55 @@ object Trainer {
   private fun syncSpeaker() {
     val current = state.value
     if (current.connected && current.repSound) {
-      if (repCount == null) repCount = appContext?.let(::Speaker)
+      if (repCount == null) {
+        repCount = appContext?.let { context ->
+          Speaker(context, loudness()?.sessionId ?: 0) { scope.launch { unduckAfter(DUCK_AFTER_MS) } }
+        }
+      }
     } else {
       counting?.cancel()
       repCount?.release()
       repCount = null
+      unducking?.cancel()
+      ducking?.release()
+    }
+  }
+
+  private fun loudness(): Loudness? = loudness ?: appContext?.let(::Loudness)?.also { loudness = it }
+
+  /** Plays the rep's chime at [level], lifting it and the count that follows as the level asks. */
+  private fun chime(level: RepSoundLevel) {
+    val loudness = loudness()
+    loudness?.boost(level.boost)
+    val sound = repSound ?: RepSound(loudness?.sessionId ?: 0).also { repSound = it }
+    sound.play(level.chime)
+  }
+
+  /** Lowers other apps' audio now, and lets it back up after [ms] unless asked to again. */
+  private fun duck(ms: Long) {
+    val ducking = ducking ?: appContext?.let(::Ducking)?.also { ducking = it }
+    ducking?.hold()
+    unduckAfter(ms)
+  }
+
+  private fun unduckAfter(ms: Long) {
+    unducking?.cancel()
+    unducking = scope.launch {
+      delay(ms)
+      ducking?.release()
     }
   }
 
   /** Plays a rep's chime, then says the set's count. */
   private fun announceRep(reps: Int) {
-    repSound.play()
+    val level = state.value.repSoundLevel
+    // Held until the count has been said; without speech, only for the chime.
+    duck(if (repCount != null) DUCK_LONGEST_MS else CHIME_MS + DUCK_AFTER_MS)
+    chime(level)
     counting?.cancel()
     counting = scope.launch {
       delay(COUNT_AFTER_CHIME_MS)
-      repCount?.say(reps.toString())
+      repCount?.say(reps.toString(), level.speech)
     }
   }
 

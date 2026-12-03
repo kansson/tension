@@ -10,6 +10,11 @@ export const modes = ['standard', 'eccentric', 'chain', 'speed'] as const
 
 export type Mode = (typeof modes)[number]
 
+export const repSoundLevels = ['quiet', 'normal', 'loud'] as const
+
+/** How loud the rep sound plays, as a share of the phone's media volume. */
+export type RepSoundLevel = (typeof repSoundLevels)[number]
+
 export const weightViews = ['cable', 'total'] as const
 
 /** Weights per cable, or for both cables together; the trainer always takes one cable's. */
@@ -35,6 +40,7 @@ const trainerStateSchema = z.object({
   weightView: z.enum(weightViews),
   /** A chime for each rep, played natively. */
   repSound: z.boolean(),
+  repSoundLevel: z.enum(repSoundLevels),
   /** Debug builds only: connections go to a simulated trainer. */
   simulated: z.boolean(),
 })

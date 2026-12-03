@@ -170,6 +170,11 @@ class TrainerModule : Module() {
 
     Function("setRepSound") { on: Boolean -> onMain { Trainer.setRepSound(on) } }
 
+    Function("setRepSoundLevel") { id: String ->
+      val level = RepSoundLevel.fromId(id) ?: throw IllegalArgumentException("Unknown rep sound level: $id")
+      onMain { Trainer.setRepSoundLevel(level) }
+    }
+
     Function("setSimulated") { on: Boolean -> onMain { Trainer.setSimulated(on) } }
 
     OnDestroy {

@@ -25,6 +25,7 @@ const connected: NativeTrainerState = {
   overlay: false,
   weightView: 'cable',
   repSound: true,
+  repSoundLevel: 'normal',
   simulated: false,
 }
 

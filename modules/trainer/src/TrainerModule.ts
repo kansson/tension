@@ -16,6 +16,7 @@ export type NativeTrainerState = {
   overlay: boolean
   weightView: string
   repSound: boolean
+  repSoundLevel: string
   simulated: boolean
 }
 
@@ -119,9 +120,14 @@ declare class TrainerNativeModule extends NativeModule<TrainerEvents> {
   startSet(): void
   /**
    * A chime and the spoken count for each rep, played natively so they sound while another app is
-   * in front. Kept between app starts.
+   * in front, with other audio such as music lowered under them. Kept between app starts.
    */
   setRepSound(on: boolean): void
+  /**
+   * How loud the rep sound plays, as a share of the media volume: `quiet`, `normal` or `loud`.
+   * Plays the chime at the new level, and is kept between app starts.
+   */
+  setRepSoundLevel(level: string): void
   /** Debug builds only: the next connection goes to a simulated trainer instead of Bluetooth. */
   setSimulated(on: boolean): void
 }
