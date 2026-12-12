@@ -85,7 +85,9 @@ Examples:
 | `0C 06 <12 bytes>` | Set music name (sent unescaped)                                                                                 |
 
 The trainer's own buttons change the load 1 kg at a time (seen on the P1 Max), so the app steps by
-whole units too, although the frame carries tenths.
+whole units too, although the frame carries tenths. Half units are taken: the P1 Max reported 7.5 in
+live data 0.4 s after `05 06 00 4B` and kept it (2026-12-05), so a total of 15 is 7.5 on each cable.
+Whether it pulls finer than whole units has not been measured.
 
 The load is most likely per cable: the P1 Max's device-info range is 2–75 and it is sold as 150 kg in
 total, 75 kg per side. The app takes the load as one cable's and can show it doubled as the total.
@@ -158,6 +160,9 @@ VT Fit names the per-handle fields `leftCount`/`rightCount`, `leftFrequency`/`ri
   only while the run state is 4. While released it just follows the raw counts as a baseline. A
   live data reply where either count changed adds one rep, at most once every 900 ms, so both handles
   pulled together count once.
+  On the P1 Max the count goes up each time a cable winds back in, small moves included: squats
+  started standing counted at the bottom, and shifting the feet counted (2026-12-12). This app
+  counts reps from the rope length instead (see below).
 - **Rope length** is divided by 10 for its chart, whose axis runs to 260 by default. The raw value is
   most likely mm. The P1 Max reports 3 at rest.
 - **Power** is shown unscaled as watts, and **speed** unscaled as "rotation speed" (转速). Both are
@@ -221,21 +226,33 @@ says it can do:
 
 ## Reps in this app
 
-`RepCounter` (`Workout.kt`) follows VT Fit:
+`RepCounter` (`Workout.kt`) counts reps from each handle's rope length, not the trainer's count:
 
-- Reps only count while the trainer reports the resistance on.
+- Reps only count while the trainer reports the resistance on, as in VT Fit.
 - A set starts whenever the resistance goes on, from the app or the trainer's own button, and
-  ends when it is released. New set ends the set under way and starts the next. Each set counts
-  from where the trainer's counts stood when it began, and starts over if they drop.
+  ends when it is released. New set ends the set under way and starts the next.
 - A finished set with reps goes into the history for the connection, which the next connection
   clears. Nothing is saved between connections.
+- Each handle's reps start and end at its home: where the cable is first held still for 0.6 s in
+  the set, off the base (rope over 5 cm), or, if it never stops, where it first turns back 5 cm
+  after a move of 15 cm. The first move of 15 cm or more from home sets which way the reps go: out
+  (curls, rows, presses) or in (squats started standing).
+- A rep counts when the cable comes back within 25% of its move from home, after going at least
+  15 cm and at least 40% of the handle's last rep. Smaller moves are adjusting, and never count.
+- Home follows the handle between reps: further home than before, or held still for 0.6 s. Before
+  the set's first rep, holding still for 1.5 s anywhere makes that home, as the handle was being
+  brought into position. Reps that come back 15 cm or more but short of home, then head out again,
+  move home to where they turned. Putting a handle down on the base drops the rep under way.
+- Known limits: picked up and straight into curls without stopping, the reps count at the top; a
+  first rep held for 1.5 s at its turn starts the reps from there. Both still count every rep but
+  the last.
 - A rep on one handle within 900 ms of a rep on the other counts as the same rep.
 - With the rep sound on (a setting kept by the app), each counted rep plays a short chime from the
   foreground service and then the phone's text to speech says the set's count, also with another
   app in front or the phone locked. With it off, reps count silently.
 - The meters scale each rope length to the longest pull seen since connecting, with a floor of 200
-  raw units (likely 20 cm). Each meter marks how far that handle's last rep went: the furthest the
-  rope reached, with the resistance on, since the rep before it.
+  raw units (likely 20 cm). Each meter marks where that handle's last rep turned: the top of a
+  curl, the bottom of a squat.
 
 Debug builds can connect to `SimulatedLink` instead of Bluetooth (Settings → Developer → Simulated
 trainer). It answers with the captured device info and status, and its live data comes from a

@@ -20,7 +20,9 @@ The trainer's Bluetooth protocol was reverse engineered from the VT Fit app and 
   can be dragged, and minimised to a bubble showing the weight. A Quick Settings tile shows and
   hides it without opening the app.
 - **Counts reps.** While the resistance is on, the controls give way to the set under way: its
-  count, and a meter for each handle that follows the cable. Each rep can chime and say its count.
+  count, and a meter for each handle that follows the cable. A rep counts once the handle is back
+  where it started, whichever way the cable goes, as for a squat started standing; small moves
+  while adjusting don't count. Each rep can chime and say its count.
   A set ends when the resistance goes off, or with _New set_ beside the count; sets finished since
   connecting are listed under _Earlier sets_, and nothing is kept between connections.
 - **Connects by itself** to one saved trainer (Android 12 and later): Android watches for the
