@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by scripts/generate-icons.ts from assets/icon.svg: do not edit. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt">
+  <aapt:attr name="android:drawable">
+    <vector android:width="288dp" android:height="288dp" android:viewportWidth="288" android:viewportHeight="288">
+      <path android:pathData="M48,144 a96,96 0 1,0 192,0 a96,96 0 1,0 -192,0 z" android:fillColor="#1f2a33" />
+      <group android:name="mark" android:pivotX="144" android:pivotY="144">
+        <group android:translateX="96" android:translateY="96" android:scaleX="0.1" android:scaleY="0.1">
+          <path android:name="symbol" android:pathData="M536,876L480,820L622,678L282,338L140,480L84,424L140,366L84,310L168,226L112,168L168,112L226,168L310,84L366,140L424,84L480,140L338,282L678,622L820,480L876,536L820,594L876,650L792,734L848,792L792,848L734,792L650,876L594,820L536,876Z" android:fillColor="#ffffff" />
+        </group>
+      </group>
+    </vector>
+  </aapt:attr>
+  <target android:name="mark">
+    <aapt:attr name="android:animation">
+      <set>
+        <objectAnimator android:duration="600" android:interpolator="@android:interpolator/fast_out_slow_in" android:propertyName="rotation" android:valueFrom="-90" android:valueTo="0" android:valueType="floatType" />
+        <objectAnimator android:duration="600" android:interpolator="@android:interpolator/fast_out_slow_in" android:propertyName="scaleX" android:valueFrom="0.6" android:valueTo="1" android:valueType="floatType" />
+        <objectAnimator android:duration="600" android:interpolator="@android:interpolator/fast_out_slow_in" android:propertyName="scaleY" android:valueFrom="0.6" android:valueTo="1" android:valueType="floatType" />
+      </set>
+    </aapt:attr>
+  </target>
+  <target android:name="symbol">
+    <aapt:attr name="android:animation">
+      <objectAnimator android:duration="200" android:interpolator="@android:interpolator/linear_out_slow_in" android:propertyName="fillAlpha" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" />
+    </aapt:attr>
+  </target>
+</animated-vector>

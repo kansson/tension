@@ -20,6 +20,11 @@
   `onSurfaceVariant`. Colour always comes from the dynamic palette; it is not a setting. Phones
   without one (before Android 12) take the brand seed in `src/settings/theme.ts`; `Host` and
   `rootBackgroundColor` both use `seedColor` (`src/lib/app-palette.ts`).
+- The app opens on Android's splash screen through `expo-splash-screen`, held until the first
+  screen has drawn and then faded out: the dumbbell turning and growing into place
+  (`assets/images/splash-icon.xml`, an animated vector written by `scripts/generate-icons.ts` from
+  `assets/icon.svg`) on the system's `surface` (`withSplashSurface`). Change the icon in the SVG
+  and run `vp run icons:generate`; never edit the generated files.
 - Stack screens open and close with Android 17's activity transitions (`config/android-transitions`,
   installed over react-native-screens' `default` by `withAndroidStackTransitions`), started once
   the new screen has drawn (`StackEnter.kt`) with the system's edge extension (`StackEdges.kt`).
