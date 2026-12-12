@@ -7,17 +7,14 @@
   "scripts": {
     "android": "lingui compile --strict && APP_VARIANT=development expo run:android",
     "android:release": "lingui compile --strict && APP_VARIANT=production expo run:android --variant release",
-    "check": "vp check --fix && pnpm run typecheck && vp test run",
     "export": "lingui compile --strict && expo export --platform android",
     "generate": "lingui compile --strict && expo prebuild --platform android",
     "i18n:compile": "lingui compile --strict",
     "i18n:extract": "lingui extract --clean",
     "icons:generate": "node scripts/generate-icons.mjs",
     "licenses:generate": "node scripts/generate-licenses.ts",
-    "lint": "vp lint --fix",
     "prepare": "vp config",
     "start": "lingui compile --strict && expo start --dev-client",
-    "test": "vp test run",
     "test:android": "cd android && ./gradlew :trainer:testDebugUnitTest",
     "typecheck": "lingui compile --strict && tsc --noEmit"
   },

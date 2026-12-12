@@ -36,7 +36,7 @@
   (`revealWindow`). The focused screen's `Host` takes a new appearance as a prop and keeps its
   Compose tree, and with it the scroll position; Hosts out of sight are recreated in it.
 - Settings → Licenses reads `src/settings/licenses.json`; run
-  `pnpm run licenses:generate` after changing dependencies, and update its `nativeLibraries` when
+  `vp run licenses:generate` after changing dependencies, and update its `nativeLibraries` when
   a module's Android dependencies change.
 - The trainer connection and the floating controls live in `modules/trainer`, in a foreground
   service, because JS pauses while another app is in front. Keep BLE, the protocol, the session and
@@ -79,7 +79,7 @@
 - Pin exact dependency versions in `package.json`. Only releases at least three days old are
   installed (`minimumReleaseAge`); a younger one goes in `minimumReleaseAgeExclude` with its exact
   version and a dated reason. Keep Expo packages on the SDK's compatible set
-  (`npx expo install --check`). What a dependency may do beyond being installed, such as run a
+  (`vp exec expo install --check`). What a dependency may do beyond being installed, such as run a
   build script, is decided in `pnpm-workspace.yaml` (`allowBuilds`, `permissions`).
 - Workflows use only actions pinned to a full commit SHA with the version in a comment; the
   repository allows only GitHub's own actions, `voidzero-dev/setup-vp` and
@@ -94,7 +94,10 @@
   for each state the change has (such as before and after, empty and filled, a dialog open, an
   error), cropped to what changed, with a line beside each saying what it shows. Keep it short, and
   say what could not be shown and why. Use the simulated trainer for states that need a trainer.
-- Run `pnpm run check` (it auto-fixes) and `pnpm run export` before considering work complete.
-  After native changes, also run `pnpm run test:android` (needs `generate` and JDK 17).
+- Run everything through Vite+ (`vp`), never the package manager directly: `vp run <task>`,
+  `vp install`, `vp add`, `vp exec`, `vp test`. The repository's tasks (`check`, `lint`) are in
+  `vite.config.ts` (`run.tasks`); the app's scripts stay in `package.json` and run the same way.
+- Run `vp run check` (it auto-fixes) and `vp run export` before considering work complete.
+  After native changes, also run `vp run test:android` (needs `generate` and JDK 17).
   Report native build and device verification separately; static checks do not establish UI or
   Bluetooth behaviour.
