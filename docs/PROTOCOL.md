@@ -85,7 +85,9 @@ Examples:
 | `0C 06 <12 bytes>` | Set music name (sent unescaped)                                                                                 |
 
 The trainer's own buttons change the load 1 kg at a time (seen on the P1 Max), so the app steps by
-whole units too, although the frame carries tenths.
+whole units too, although the frame carries tenths. Half units are taken: the P1 Max reported 7.5 in
+live data 0.4 s after `05 06 00 4B` and kept it (2026-12-05), so a total of 15 is 7.5 on each cable.
+Whether it pulls finer than whole units has not been measured.
 
 The load is most likely per cable: the P1 Max's device-info range is 2–75 and it is sold as 150 kg in
 total, 75 kg per side. The app takes the load as one cable's and can show it doubled as the total.
