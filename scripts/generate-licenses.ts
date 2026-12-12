@@ -70,6 +70,7 @@ const licences = []
  */
 const nativeLibraries = [
   { name: 'AndroidX DynamicAnimation', version: '1.1.0' },
+  { name: 'AndroidX Core SplashScreen', version: '1.2.0' },
   { name: 'AndroidX Lifecycle', version: '2.10.0' },
   { name: 'AndroidX SavedState', version: '1.4.0' },
   { name: 'Jetpack Compose', version: '1.12.1' },

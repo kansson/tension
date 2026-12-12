@@ -1,4 +1,4 @@
-import { copyFile, mkdir } from 'node:fs/promises'
+import { copyFile, mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { ConfigContext, ExpoConfig } from 'expo/config'
 import {
@@ -240,6 +240,35 @@ const withAndroidStackTransitions: ConfigPlugin = (config) =>
     },
   ])
 
+/**
+ * The splash screen's background is the Material `surface` the app's screens are drawn on, so it
+ * fades into the first screen: from Android 14, the system's own surface colours, which the
+ * wallpaper sets as it does the app's; on Android 12 and 13 the nearest of the wallpaper's
+ * neutrals; before them white or black, as expo-splash-screen writes them.
+ */
+const withSplashSurface: ConfigPlugin = (config) =>
+  withDangerousMod(config, [
+    'android',
+    async (modConfig) => {
+      const res = join(modConfig.modRequest.platformProjectRoot, 'app/src/main/res')
+
+      for (const [folder, color] of [
+        ['values-v31', 'system_neutral1_10'],
+        ['values-night-v31', 'system_neutral1_900'],
+        ['values-v34', 'system_surface_light'],
+        ['values-night-v34', 'system_surface_dark'],
+      ] as const) {
+        await mkdir(join(res, folder), { recursive: true })
+        await writeFile(
+          join(res, folder, 'splash_surface.xml'),
+          `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n  <color name="splashscreen_background">@android:color/${color}</color>\n</resources>\n`,
+        )
+      }
+
+      return modConfig
+    },
+  ])
+
 export default ({ config }: ConfigContext): ExpoConfig => {
   const variant = appIdentity(process.env.APP_VARIANT)
 
@@ -290,6 +319,17 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ],
       ['expo-localization', { supportedLocales: ['en', 'sv'] }],
       'expo-router',
+      // Held until the first screen has drawn, then faded out: the dumbbell turning and growing
+      // into place (`assets/images/splash-icon.xml`, from scripts/generate-icons.ts) on the
+      // window's own colour (`withSplashSurface`).
+      [
+        'expo-splash-screen',
+        {
+          drawable: { icon: './assets/images/splash-icon.xml' },
+          backgroundColor: '#ffffff',
+          dark: { backgroundColor: '#000000' },
+        },
+      ],
       'expo-sqlite',
       'expo-status-bar',
     ],
@@ -299,7 +339,9 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   return withVersionName(
     withAbiSplits(
       withReleaseSigning(variant.variant === 'production')(
-        withoutUpdatesSettings(withFreshExpoModuleList(withAndroidStackTransitions(app))),
+        withoutUpdatesSettings(
+          withFreshExpoModuleList(withAndroidStackTransitions(withSplashSurface(app))),
+        ),
       ),
     ),
   )

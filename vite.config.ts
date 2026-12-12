@@ -29,6 +29,15 @@ const toolingFiles = [
 export default defineConfig({
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   staged: { '*': 'vp check --fix' },
+  // The repository's own tasks, run as `vp run <task>`; the app's scripts stay in package.json and
+  // run the same way (`vp run android`). Nothing here is cached: `check` fixes what it finds.
+  run: {
+    cache: false,
+    tasks: {
+      check: { command: ['vp check --fix', 'vp run typecheck', 'vp test run'] },
+      lint: 'vp lint --fix',
+    },
+  },
   fmt: {
     ignorePatterns: [...generatedFiles, ...toolingFiles],
     semi: false,

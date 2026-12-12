@@ -39,29 +39,35 @@ English and Swedish.
 ## Getting started
 
 You need [Vite+](https://viteplus.dev) (`vp`), Node.js (the version in `.node-version`), pnpm (the
-version in `package.json`), JDK 17 and the Android SDK from Android Studio.
+version in `package.json`'s `packageManager`), JDK 17 and the Android SDK from Android Studio.
 
 ```sh
-pnpm install --frozen-lockfile
-pnpm run android   # builds the development app and installs it on the connected phone
-pnpm run start     # Metro alone, once the development app is installed
+vp install --frozen-lockfile
+vp run android   # builds the development app and installs it on the connected phone
+vp run start     # Metro alone, once the development app is installed
 ```
+
+Installing also sets up a staged pre-commit check; it does not replace `vp run check`.
 
 Expo Go cannot run Tension: it has native modules of its own. Bluetooth needs a real phone; the
 emulator has no Bluetooth radio. Without a trainer at hand, a development build can connect to a
 simulated one (Settings → Developer). `android/` is generated and ignored: after changing native
-modules, config plugins or native dependencies, run `pnpm run generate` and build again.
+modules, config plugins or native dependencies, run `vp run generate` and build again.
 
 ## Developing
 
 ```sh
-pnpm run check          # formats, lints, type-checks and runs the tests
-pnpm run export         # bundles the app's JavaScript, to confirm it builds
-pnpm run test:android   # the trainer module's JVM tests (after generate; needs JDK 17)
-pnpm run i18n:extract   # collects new strings; translate them in src/locales/sv
-pnpm run licenses:generate  # after changing dependencies
-pnpm run icons:generate     # after editing assets/icon.svg
+vp run check          # the gate: formats, lints, type-checks and runs the tests
+vp run export         # bundles the app's JavaScript, to confirm it builds
+vp run test:android   # the trainer module's JVM tests (after generate; needs JDK 17)
+vp run i18n:extract   # collects new strings; translate them in src/locales/sv
+vp run licenses:generate  # after changing dependencies
+vp run icons:generate     # after editing assets/icon.svg: the icons and the splash
 ```
+
+Every command goes through Vite+: the repository's tasks are in `vite.config.ts` (`run.tasks`), the
+app's scripts in `package.json`, both run as `vp run <name>`, and `vp install`, `vp add` and
+`vp exec` stand in for the package manager.
 
 Formatting uses single quotes and no semicolons, and lint runs type-aware with the pinned anti-slop
 rules in `tools/oxlint/anti-slop`. No dependency younger than three days is installed

@@ -33,8 +33,8 @@ TENSION_UPLOAD_KEY_PASSWORD=<password>
 Then build and install a signed release on a connected phone:
 
 ```sh
-APP_VARIANT=production pnpm run generate
-pnpm run android:release
+APP_VARIANT=production vp run generate
+vp run android:release
 ```
 
 ## Channels
