@@ -14,8 +14,9 @@ internal const val SIMULATED_ADDRESS = "00:00:00:00:00:00"
  * A pretend P1 Max for debug builds, to try the app without a trainer, as on the emulator. It
  * answers the real protocol: device info and status as captured from the trainer, the resistance
  * and mode commands, and live data in the V6 layout. While its resistance is on, a scripted lifter
- * works both handles: five reps together, the third short on the right, then three in turn on
- * each, over and over.
+ * picks up the handles and works them: five rows together, the third short on the right, a shift
+ * of the feet, three in turn on each, then puts them down and does four squats started standing,
+ * over and over.
  */
 internal class SimulatedLink(private val listener: Link.Listener) : Link {
   private val main = Handler(Looper.getMainLooper())
@@ -97,17 +98,25 @@ internal class SimulatedLink(private val listener: Link.Listener) : Link {
     var power = 0
     var frequency = 0
     private var out = false
+    private var turn = REST
     private var lastRepAt = 0L
 
-    /** Moves the cable to [next], counting a rep when it comes back in, as the trainer does. */
+    /**
+     * Moves the cable to [next], counting a rep each time it winds back in, small moves too, as the
+     * trainer seems to.
+     */
     fun move(next: Int, load: Double) {
       speed = (next - rope) * 1000 / POLL_MS.toInt()
       // Watts for a speed in mm/s against the load in kg.
       power = (load * 9.81 * speed / 1000).roundToInt()
       rope = next
-      if (rope > REST + 300) out = true
-      if (out && rope < REST + 100) {
+      turn = if (out) maxOf(turn, rope) else minOf(turn, rope)
+      if (!out && rope > turn + TRAINER_STROKE) {
+        out = true
+        turn = rope
+      } else if (out && rope < turn - TRAINER_STROKE) {
         out = false
+        turn = rope
         reps += 1
         val now = SystemClock.elapsedRealtime()
         if (lastRepAt > 0) frequency = (60_000 / (now - lastRepAt)).toInt().coerceAtMost(255)
@@ -116,39 +125,81 @@ internal class SimulatedLink(private val listener: Link.Listener) : Link {
     }
   }
 
-  private companion object {
+  internal companion object {
     const val NAME = "P1 Max (simulated)"
     const val REPLY_DELAY_MS = 30L
     const val POLL_MS = 300L
     const val REST = 3
+    const val HIPS = 560
+    const val SHOULDERS = 1400
 
     /** Device info and status exactly as the tested P1 Max sent them. */
     val DEVICE_INFO = intArrayOf(0x01, 0x00, 0x1F, 0x00, 0xAC, 0x5D, 0xC3, 0x00, 0x02, 0xEE, 0x00, 0x14, 0x0A, 0x06) +
       IntArray(11)
     val STATUS = intArrayOf(0x09, 0x02, 0x00, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00)
 
-    /** One pull of a cable, its reach in mm: out quickly, back in slowly. */
-    class Stroke(val side: Int, val start: Double, val duration: Double, val reach: Int)
+    /** The smallest move the simulated trainer counts as a rep, in mm. */
+    const val TRAINER_STROKE = 30
 
-    /** Five reps with both handles, the third short on the right, then three in turn on each. */
-    val SCRIPT: List<Stroke> = buildList {
-      val left = listOf(1120, 1060, 1150, 980, 1100)
-      val right = listOf(1060, 1010, 640, 1000, 1080)
-      for (rep in 0 until 5) {
-        add(Stroke(0, rep * 2.8, 2.4, left[rep]))
-        add(Stroke(1, rep * 2.8, 2.4, right[rep]))
+    /** Where both cables are, in mm, [at] seconds into the script; they ease from one to the next. */
+    class Key(val at: Double, val left: Int, val right: Int)
+
+    val SCRIPT: List<Key> = buildList {
+      var at = 0.0
+      var left = REST
+      var right = REST
+      fun to(seconds: Double, l: Int = left, r: Int = right) {
+        at += seconds
+        left = l
+        right = r
+        add(Key(at, l, r))
       }
-      for (rep in 0 until 6) add(Stroke(rep % 2, 15.0 + rep * 1.6, 2.2, if (rep % 2 == 0) 960 else 1000))
+      add(Key(0.0, REST, REST))
+      // Picked up to the hips, then five rows with both handles, the third short on the right.
+      to(1.0, HIPS, HIPS)
+      to(1.0)
+      for ((l, r) in listOf(1120 to 1060, 1060 to 1010, 1150 to 860, 980 to 1000, 1100 to 1080)) {
+        to(1.0, l, r)
+        to(1.4, HIPS, HIPS)
+        to(0.4)
+      }
+      // A shift of the feet, too small to be a rep.
+      to(0.5, HIPS + 70, HIPS + 50)
+      to(0.5, HIPS, HIPS)
+      to(0.8)
+      // Three in turn on each.
+      repeat(3) {
+        to(1.0, l = 1000)
+        to(1.2, l = HIPS)
+        to(1.0, r = 1040)
+        to(1.2, r = HIPS)
+      }
+      // Put down, then picked up to the shoulders for four squats started standing.
+      to(1.2, REST, REST)
+      to(1.5)
+      to(1.2, SHOULDERS, SHOULDERS)
+      to(1.5)
+      repeat(4) {
+        to(1.4, 820, 830)
+        to(1.2, SHOULDERS, SHOULDERS)
+        to(0.6)
+      }
+      // Settling the handles at the shoulders, too small to be a rep.
+      to(0.4, SHOULDERS + 60, SHOULDERS + 40)
+      to(0.4, SHOULDERS, SHOULDERS)
+      to(1.2, REST, REST)
+      to(1.5)
     }
-    const val SCRIPT_S = 26.6
+    val SCRIPT_S = SCRIPT.last().at
 
     fun ropeAt(side: Int, t: Double): Int {
       val at = t % SCRIPT_S
-      val stroke = SCRIPT.firstOrNull { it.side == side && at >= it.start && at < it.start + it.duration } ?: return REST
-      val progress = (at - stroke.start) / stroke.duration
-      // The first 40% pulls out, the rest lets the cable back in.
-      val phase = if (progress < 0.4) progress / 0.4 * 0.5 else 0.5 + (progress - 0.4) / 0.6 * 0.5
-      return REST + (stroke.reach * (1 - cos(2 * PI * phase)) / 2).roundToInt()
+      val next = SCRIPT.indexOfFirst { it.at > at }.coerceAtLeast(1)
+      val (from, to) = SCRIPT[next - 1] to SCRIPT[next]
+      val progress = ((at - from.at) / (to.at - from.at)).coerceIn(0.0, 1.0)
+      val eased = (1 - cos(PI * progress)) / 2
+      val (start, end) = if (side == 0) from.left to to.left else from.right to to.right
+      return start + ((end - start) * eased).roundToInt()
     }
   }
 }
