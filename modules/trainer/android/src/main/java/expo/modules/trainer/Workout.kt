@@ -1,5 +1,8 @@
 package expo.modules.trainer
 
+import kotlin.math.abs
+import kotlin.math.roundToInt
+
 /** One handle in the set under way, as the trainer screen shows it. */
 data class HandleProgress(
   val reps: Int = 0,
@@ -21,30 +24,63 @@ data class WorkoutState(
 }
 
 /**
- * Counts a set's reps from live data. The trainer keeps a running count for each handle; a set
- * counts from where those stood when it began, and starts over if the trainer resets them. As in
- * VT Fit, reps only count while the resistance is on: moving a released cable, to set up or
- * put the handles away, does not.
+ * Counts a set's reps from how far each cable is out. The trainer keeps its own count, but it adds
+ * a rep each time a cable winds back in, which is the bottom of a squat started standing, and it
+ * counts small moves, such as shifting the feet, as reps. As in VT Fit, reps only count while the
+ * resistance is on: moving a released cable, to set up or put the handles away, does not.
+ *
+ * Each handle's reps start and end at its home: where the handle is when the set begins, or, if it
+ * is on the base, where the cable stops or turns back once it is picked up. The first real move
+ * away from home sets which way the reps go: out for a curl or a row, in for a squat started
+ * standing. A rep counts when the cable comes back most of the way home from a move of at least
+ * [MIN_TRAVEL], and of at least [RELATIVE_TRAVEL] of the handle's last rep, so a short last rep
+ * counts but adjusting does not. Home follows the handle between reps; held still long enough before
+ * the set's first rep, it moves there, as that was getting into position. Putting a handle down on
+ * the base drops the rep under way, and the next starts where it is picked up to.
  *
  * Both handles pulled together, as in a row, finish their reps in the same moment, so a rep on
  * one handle shortly after one on the other counts as the same rep. Pulled in turn, as in
  * alternating curls, each handle's rep counts. The set's count is what the rep sound plays for.
  *
  * Positions are scaled to the furthest pull seen since connecting, as the rope's unit is unknown.
- * Each handle also keeps how far its last rep went, to measure the next one against.
+ * Each handle also keeps where its last rep turned, to measure the next one against.
  */
 class RepCounter {
   private class Side {
-    /** The trainer's count when the set began; null until the next live data says. */
-    var baseline: Int? = null
     var reps = 0
     var rest = Int.MAX_VALUE
     var rope = 0
-    /** The furthest the cable has gone in the rep under way, while the resistance is on. */
-    var repPeak = 0
 
-    /** How far the last counted rep went; null before the set's first. */
-    var lastRepPeak: Int? = null
+    /** False until the set's first live data with the resistance on, and again after a release. */
+    var tracking = false
+
+    /** Where the handle's reps start and end; null while it is on the base or being picked up. */
+    var home: Int? = null
+
+    /** The furthest out since the handle left the base, while home is not known yet. */
+    var peak = 0
+
+    /** Which way the reps go from home: 1 pulls the cable out, -1 lets it in, 0 not known yet. */
+    var direction = 0
+
+    /** Whether a rep has counted since the handle was taken up. */
+    var settled = false
+
+    /** Whether the rep under way has gone far enough to count when it comes back. */
+    var away = false
+
+    /** Where the rep under way turned: the furthest it has gone from home. */
+    var turn = 0
+
+    /** How far from home the last counted rep turned; 0 before the set's first. */
+    var lastTravel = 0
+
+    /** Where the last counted rep turned; null before the set's first. */
+    var lastTurn: Int? = null
+
+    /** Where the cable has stayed, within [STILL], since [stillSince]. */
+    var stillAt = 0
+    var stillSince = 0L
   }
 
   private val left = Side()
@@ -74,10 +110,10 @@ class RepCounter {
   /** Starts counting a new set from the trainer's next live data. */
   fun startSet() {
     for (side in listOf(left, right)) {
-      side.baseline = null
       side.reps = 0
-      side.repPeak = 0
-      side.lastRepPeak = null
+      side.tracking = false
+      side.lastTravel = 0
+      side.lastTurn = null
     }
     total = 0
     lastRepAt = null
@@ -92,38 +128,20 @@ class RepCounter {
       side.rope = handle.rope
       side.rest = minOf(side.rest, handle.rope)
       span = maxOf(span, handle.rope - side.rest)
-      side.repPeak = if (live.running) maxOf(side.repPeak, handle.rope) else 0
-
-      val baseline = side.baseline
-      // Released, the set's count holds and the trainer's runs on underneath it.
-      if (!live.running && baseline != null) {
-        side.baseline = handle.reps - side.reps
+      // Released, the set's count holds, and the reps start over from where the handle is next.
+      if (!live.running) {
+        side.tracking = false
         continue
       }
-      // A count below where the set began means the trainer started its count over.
-      if (baseline == null || handle.reps < baseline) {
-        val start = if (baseline == null) handle.reps else 0
-        side.baseline = start
-        side.reps = handle.reps - start
-        continue
-      }
-      val reps = handle.reps - baseline
-      if (reps <= side.reps) {
-        side.reps = reps
-        continue
-      }
-      val added = reps - side.reps
-      side.reps = reps
-      // The rep just finished: its height is the mark for the next, which starts from here.
-      side.lastRepPeak = side.repPeak
-      side.repPeak = handle.rope
+      if (!side.follow(handle.rope, now)) continue
+      side.reps += 1
       // The other handle finishing the same rep: no new rep, and no second sound.
       val sameRep = lastRepAt?.let { now - it <= SAME_REP_MS } == true
-      if (sameRep && side !in lastRepSides && added == 1) {
+      if (sameRep && side !in lastRepSides) {
         lastRepSides += side
         continue
       }
-      total += added
+      total += 1
       lastRepAt = now
       lastRepSides.clear()
       lastRepSides += side
@@ -133,12 +151,75 @@ class RepCounter {
     return counted
   }
 
+  /** Follows the cable to [rope] at [now]; returns true when it finished a rep. */
+  private fun Side.follow(rope: Int, now: Long): Boolean {
+    if (!tracking || rope <= DOCKED) {
+      // A new set, or the handle put down on the base: the reps start where it is taken up to.
+      tracking = true
+      home = rope.takeIf { it > DOCKED }
+      peak = rope
+      direction = 0
+      settled = false
+      away = false
+      stillAt = rope
+      stillSince = now
+      return false
+    }
+    if (abs(rope - stillAt) > STILL) {
+      stillAt = rope
+      stillSince = now
+    }
+    val stillFor = now - stillSince
+    val start = home ?: run {
+      // Being picked up: home is where the cable stops, or where it turns back.
+      peak = maxOf(peak, rope)
+      when {
+        stillFor >= STILL_MS -> rope
+        peak - rope >= TURN -> peak
+        else -> return false
+      }.also { home = it }
+    }
+    // Held still between reps, home moves there. Held long before the first rep, the handle was
+    // being brought into position, wherever it is.
+    if ((!away && stillFor >= STILL_MS) || (!settled && stillFor >= SETUP_MS)) {
+      home = rope
+      if (!settled) direction = 0
+      away = false
+      return false
+    }
+    if (direction == 0) {
+      if (abs(rope - start) < MIN_TRAVEL) return false
+      direction = if (rope > start) 1 else -1
+    }
+    val travel = (rope - start) * direction
+    if (!away) {
+      if (travel < 0) {
+        // Further home than before, such as standing taller: home follows.
+        home = rope
+      } else if (travel >= maxOf(MIN_TRAVEL, (lastTravel * RELATIVE_TRAVEL).roundToInt())) {
+        away = true
+        turn = rope
+      }
+      return false
+    }
+    if ((rope - turn) * direction > 0) turn = rope
+    val reach = (turn - start) * direction
+    if (travel > reach * RETURN) return false
+    // Most of the way home: the rep is done. Home follows on as the handle settles.
+    away = false
+    settled = true
+    lastTravel = reach
+    lastTurn = turn
+    home = rope
+    return true
+  }
+
   private fun snapshot() = WorkoutState(total, progress(left), progress(right))
 
   private fun progress(side: Side): HandleProgress {
     if (side.rest == Int.MAX_VALUE) return HandleProgress(side.reps)
     fun scaled(rope: Int) = ((rope - side.rest).toDouble() / span).coerceIn(0.0, 1.0)
-    return HandleProgress(side.reps, scaled(side.rope), side.lastRepPeak?.let { scaled(it) } ?: 0.0)
+    return HandleProgress(side.reps, scaled(side.rope), side.lastTurn?.let { scaled(it) } ?: 0.0)
   }
 
   companion object {
@@ -150,6 +231,30 @@ class RepCounter {
 
     /** The smallest span the meters show, likely 20 cm, so a cable nudged at rest does not fill one. */
     const val MIN_SPAN = 200
+
+    /** The shortest move that is a rep, likely 15 cm: anything less is adjusting. */
+    const val MIN_TRAVEL = 150
+
+    /** A rep goes at least this share of the handle's last one, so a short last rep still counts. */
+    const val RELATIVE_TRAVEL = 0.4
+
+    /** A rep is done once the cable is back within this share of its move from home. */
+    const val RETURN = 0.25
+
+    /** A cable this far out or less, likely 5 cm, is on the base: the handle is put down. */
+    const val DOCKED = 50
+
+    /** A cable that stays within this, likely 3 cm, is held still. */
+    const val STILL = 30
+
+    /** Held still this long, the handle is at home: picked up, or between reps. */
+    const val STILL_MS = 600L
+
+    /** Held still this long before the set's first rep, the handle was being brought into position. */
+    const val SETUP_MS = 1500L
+
+    /** A cable that comes back this far, likely 5 cm, after being picked up has turned. */
+    const val TURN = 50
   }
 }
 
