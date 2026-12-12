@@ -102,6 +102,26 @@ class WorkoutTest {
   }
 
   @Test
+  fun startsWhereTheHandlesAreFirstHeldWhenEngagedMidMove() {
+    val counter = RepCounter()
+    // Engaged while still lifting the handles to the hips.
+    assertEquals(0, counter.move(130, 560))
+    counter.hold(560)
+    assertEquals(2, counter.move(560, 1100, 560, 1100, 560))
+  }
+
+  @Test
+  fun movesHomeToWhereTheRepsKeepTurning() {
+    val counter = RepCounter()
+    counter.hold(560)
+    assertEquals(1, counter.move(560, 1100, 560))
+    // A step in without stopping: the rows now turn 20 cm short of home.
+    assertEquals(0, counter.move(560, 1100, 760))
+    assertEquals(2, counter.move(760, 1100, 760, 1100, 760))
+    assertEquals(3, counter.state.reps)
+  }
+
+  @Test
   fun adjustingDoesNotCount() {
     val counter = RepCounter()
     counter.hold(1400)

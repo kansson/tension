@@ -233,18 +233,19 @@ says it can do:
   ends when it is released. New set ends the set under way and starts the next.
 - A finished set with reps goes into the history for the connection, which the next connection
   clears. Nothing is saved between connections.
-- Each handle's reps start and end at its home: where it is when the set begins, or, when it
-  starts on the base (rope 5 cm or less), where the cable stops for 0.6 s or turns back 5 cm once
-  picked up. The first move of 15 cm or more from home sets which way the reps go: out (curls,
-  rows, presses) or in (squats started standing).
+- Each handle's reps start and end at its home: where the cable is first held still for 0.6 s in
+  the set, off the base (rope over 5 cm), or, if it never stops, where it first turns back 5 cm
+  after a move of 15 cm. The first move of 15 cm or more from home sets which way the reps go: out
+  (curls, rows, presses) or in (squats started standing).
 - A rep counts when the cable comes back within 25% of its move from home, after going at least
   15 cm and at least 40% of the handle's last rep. Smaller moves are adjusting, and never count.
 - Home follows the handle between reps: further home than before, or held still for 0.6 s. Before
   the set's first rep, holding still for 1.5 s anywhere makes that home, as the handle was being
-  brought into position. Putting a handle down on the base drops the rep under way.
-- Known limits: picked up off the base and straight into curls without stopping, the reps count at
-  the top; a first rep held for 1.5 s at its turn starts the reps from there. Both still count
-  every rep but the last.
+  brought into position. Reps that come back 15 cm or more but short of home, then head out again,
+  move home to where they turned. Putting a handle down on the base drops the rep under way.
+- Known limits: picked up and straight into curls without stopping, the reps count at the top; a
+  first rep held for 1.5 s at its turn starts the reps from there. Both still count every rep but
+  the last.
 - A rep on one handle within 900 ms of a rep on the other counts as the same rep.
 - With the rep sound on (a setting kept by the app), each counted rep plays a short chime from the
   foreground service and then the phone's text to speech says the set's count, also with another
